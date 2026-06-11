@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>完善学生信息</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.0/css/bootstrap.min.css}" />
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .card-header {
+            border-radius: 15px 15px 0 0 !important;
+        }
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5568d3 0%, #6a3f96 100%);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white text-center py-3">
+                    <h4 class="mb-0">📝 完善学生信息</h4>
+                </div>
+                <div class="card-body p-4">
+                    <!-- 提示信息 -->
+                    <div class="alert alert-info mb-4">
+                        <strong>👋 欢迎！</strong> 首次使用系统，请先完善您的学生信息。
+                    </div>
+
+                    <!-- 错误提示 -->
+                    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <span th:text="${error}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <!-- 成功提示 -->
+                    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                        <span th:text="${success}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <form th:action="@{/student/register}" method="post">
+                        <!-- 学号（只读，从用户名自动填充） -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-person-badge"></i> 学号
+                            </label>
+                            <input type="text" class="form-control bg-light" name="studentId"
+                                   th:value="${username}" readonly />
+                            <div class="form-text">学号与您的登录账号相同，不可修改。</div>
+                        </div>
+
+                        <!-- 姓名 -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-person"></i> 姓名 <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" name="name"
+                                   placeholder="请输入您的真实姓名" required />
+                        </div>
+
+                        <!-- 班级 -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-building"></i> 班级 <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" name="className" required>
+                                <option value="">请选择您的班级</option>
+                                <option th:each="cls : ${classNames}" th:value="${cls}" th:text="${cls}">
+                                    班级名称
+                                </option>
+                            </select>
+                            <div class="form-text">如果没有您的班级，请联系管理员添加。</div>
+                        </div>
+
+                        <!-- 年龄 -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-calendar"></i> 年龄
+                            </label>
+                            <input type="number" class="form-control" name="age"
+                                   placeholder="请输入您的年龄" min="10" max="100" />
+                        </div>
+
+                        <!-- 提交按钮 -->
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                ✅ 提交信息
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer text-center text-muted py-3">
+                    <small>提交后即可正常使用系统所有功能</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>批量导入学生</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.0/css/bootstrap.min.css}" />
+</head>
+<body class="bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+
+            <!-- 错误/成功提示 -->
+            <div th:if="${errorMsg}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <span th:text="${errorMsg}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <div th:if="${successMsg}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <span th:text="${successMsg}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h4 class="mb-0 text-primary">📋 批量导入学生</h4>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/student/import}" method="post" enctype="multipart/form-data">
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">选择Excel文件：</label>
+                            <input type="file" class="form-control" name="file"
+                                   accept=".xls,.xlsx" required>
+                            <div class="form-text">支持 .xls / .xlsx 格式</div>
+                        </div>
+
+                        <div class="alert alert-info" role="alert">
+                            <h6 class="alert-heading">📌 Excel 文件格式要求</h6>
+                            <hr>
+                            <p class="mb-1"><strong>第1行为表头</strong>，从第2行开始是学生数据，列顺序如下：</p>
+                            <table class="table table-sm table-bordered mb-2 mt-2">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>A列</th><th>B列</th><th>C列</th><th>D列</th><th>E列</th><th>F列</th><th>G列</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>学号</strong></td>
+                                        <td><strong>姓名</strong></td>
+                                        <td>性别</td>
+                                        <td>学院</td>
+                                        <td>年级</td>
+                                        <td>专业</td>
+                                        <td>班级</td>
+                                    </tr>
+                                    <tr class="text-muted">
+                                        <td>42411018</td>
+                                        <td>张三</td>
+                                        <td>男</td>
+                                        <td>计算机学院</td>
+                                        <td>2024</td>
+                                        <td>计算机科学与技术</td>
+                                        <td>2024计算机科学与技术</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <hr>
+                            <small>
+                                ⚙️ <strong>导入行为说明：</strong><br>
+                                • 系统会根据<strong>学号</strong>自动判断：学号已存在 → 更新信息；学号不存在 → 新增学生<br>
+                                • 同时自动创建对应的<strong>登录账号</strong>（用户名=学号，默认密码=<code>123456</code>，角色=学生）<br>
+                                • 姓名、性别、学院、年级、专业、班级等信息会同步更新到学生档案<br>
+                                • 已有账号不会被覆盖密码，仅更新姓名等基本信息
+                            </small>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a th:href="@{/students}" class="btn btn-secondary me-md-2">返回学生列表</a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                📤 开始导入
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 注意说明 -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">💡 使用提示</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li>从学校教务处导出的学生名单Excel通常符合此格式，可直接上传</li>
+                        <li>导入后学生即可使用 <strong>学号 + 密码123456</strong> 登录系统</li>
+                        <li>建议学生首次登录后修改密码并完善个人信息</li>
+                        <li>支持重复导入：相同的学号会更新信息而不会创建重复记录</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

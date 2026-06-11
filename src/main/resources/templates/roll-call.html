@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>随机点名</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.0/css/bootstrap.min.css}" />
+    <style>
+        /* 点名动画样式 */
+        .roll-call-container {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .student-display {
+            font-size: 72px;
+            font-weight: bold;
+            color: #0d6efd;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 30px 0;
+            transition: all 0.3s ease;
+        }
+
+        .student-display.rolling {
+            animation: rollAnimation 0.1s infinite;
+            color: #6c757d;
+        }
+
+        .student-display.selected {
+            animation: selectedAnimation 0.5s ease;
+            color: #198754;
+        }
+
+        @keyframes rollAnimation {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes selectedAnimation {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .roll-btn {
+            font-size: 24px;
+            padding: 15px 60px;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+
+        .roll-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .roll-btn:disabled {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .result-card {
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .result-card.show {
+            opacity: 1;
+        }
+
+        .history-item {
+            transition: background-color 0.3s ease;
+        }
+
+        .history-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        /* 点名池动画 */
+        .student-pool {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .student-tag {
+            padding: 8px 16px;
+            border-radius: 20px;
+            background-color: #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .student-tag.highlight {
+            background-color: #0d6efd;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .student-tag.selected {
+            background-color: #198754;
+            color: white;
+            transform: scale(1.2);
+            box-shadow: 0 3px 10px rgba(25, 135, 84, 0.4);
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <!-- 主卡片 -->
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">🎲 随机点名系统</h4>
+                    <span class="badge bg-light text-primary fs-6">
+                        👨‍🏫 <span th:text="${teacherName}">教师</span>
+                    </span>
+                </div>
+                <div class="card-body roll-call-container">
+                    <!-- 班级选择 -->
+                    <div class="row mb-4">
+                        <div class="col-md-6 mx-auto">
+                            <label class="form-label fw-bold fs-5">选择班级：</label>
+                            <select id="classSelect" class="form-select form-select-lg" onchange="loadStudents()">
+                                <option value="">-- 请选择班级 --</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 学生池展示 -->
+                    <div id="studentPoolSection" style="display: none;">
+                        <h5 class="text-muted mb-3">班级学生名单</h5>
+                        <div id="studentPool" class="student-pool">
+                            <!-- 动态填充 -->
+                        </div>
+                    </div>
+
+                    <!-- 点名显示区域 -->
+                    <div class="my-4">
+                        <div id="studentDisplay" class="student-display">
+                            ?
+                        </div>
+                    </div>
+
+                    <!-- 点名按钮 -->
+                    <div class="mb-4">
+                        <button id="rollBtn" class="btn btn-primary roll-btn" onclick="startRollCall()" disabled>
+                            🎯 开始点名
+                        </button>
+                    </div>
+
+                    <!-- 结果展示 -->
+                    <div id="resultCard" class="result-card">
+                        <div class="alert alert-success d-inline-block">
+                            <h5 class="mb-2">🎉 恭喜中奖！</h5>
+                            <p class="mb-1"><strong>学号：</strong><span id="resultStudentId"></span></p>
+                            <p class="mb-1"><strong>姓名：</strong><span id="resultStudentName"></span></p>
+                            <p class="mb-0"><strong>班级：</strong><span id="resultClassName"></span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 最近点名记录 -->
+            <div class="card shadow mt-4">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">📋 最近点名记录</h5>
+                    <a href="/rollcall/history" class="btn btn-outline-primary btn-sm">查看全部</a>
+                </div>
+                <div class="card-body p-0">
+                    <div id="recentRecords" class="list-group list-group-flush">
+                        <div class="list-group-item text-center text-muted py-4">
+                            暂无点名记录
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    let students = [];
+    let isRolling = false;
+    let rollInterval = null;
+
+    // 页面加载时获取班级列表
+    window.onload = function() {
+        loadClassNames();
+        loadRecentRecords();
+    };
+
+    // 加载班级列表
+    function loadClassNames() {
+        fetch('/rollcall/api/classes')
+            .then(response => response.json())
+            .then(result => {
+                if (result.code === 200 && result.data) {
+                    const select = document.getElementById('classSelect');
+                    result.data.forEach(className => {
+                        const option = document.createElement('option');
+                        option.value = className;
+                        option.textContent = className;
+                        select.appendChild(option);
+                    });
+                }
+            })
+            .catch(error => console.error('加载班级列表失败:', error));
+    }
+
+    // 加载班级学生
+    function loadStudents() {
+        const className = document.getElementById('classSelect').value;
+        const poolSection = document.getElementById('studentPoolSection');
+        const pool = document.getElementById('studentPool');
+        const rollBtn = document.getElementById('rollBtn');
+
+        if (!className) {
+            poolSection.style.display = 'none';
+            rollBtn.disabled = true;
+            return;
+        }
+
+        fetch('/rollcall/api/students?className=' + encodeURIComponent(className))
+            .then(response => response.json())
+            .then(result => {
+                if (result.code === 200 && result.data) {
+                    students = result.data;
+                    pool.innerHTML = '';
+                    poolSection.style.display = 'block';
+                    rollBtn.disabled = false;
+
+                    students.forEach(student => {
+                        const tag = document.createElement('span');
+                        tag.className = 'student-tag';
+                        tag.textContent = student.name;
+                        tag.id = 'student-tag-' + student.id;
+                        pool.appendChild(tag);
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('加载学生列表失败:', error);
+                alert('加载学生列表失败，请重试');
+            });
+    }
+
+    // 开始点名
+    function startRollCall() {
+        if (isRolling || students.length === 0) return;
+
+        const className = document.getElementById('classSelect').value;
+        if (!className) {
+            alert('请先选择班级');
+            return;
+        }
+
+        isRolling = true;
+        const rollBtn = document.getElementById('rollBtn');
+        const display = document.getElementById('studentDisplay');
+        const resultCard = document.getElementById('resultCard');
+
+        // 重置状态
+        rollBtn.disabled = true;
+        rollBtn.textContent = '🎰 抽选中...';
+        display.classList.add('rolling');
+        display.classList.remove('selected');
+        resultCard.classList.remove('show');
+
+        // 清除之前的高亮
+        document.querySelectorAll('.student-tag').forEach(tag => {
+            tag.classList.remove('highlight', 'selected');
+        });
+
+        // 快速滚动名字动画
+        let currentIndex = 0;
+        rollInterval = setInterval(() => {
+            currentIndex = Math.floor(Math.random() * students.length);
+            display.textContent = students[currentIndex].name;
+
+            // 高亮当前学生标签
+            document.querySelectorAll('.student-tag').forEach(tag => tag.classList.remove('highlight'));
+            const currentTag = document.getElementById('student-tag-' + students[currentIndex].id);
+            if (currentTag) currentTag.classList.add('highlight');
+        }, 100);
+
+        // 2秒后停止动画，调用后端获取真正的随机结果
+        setTimeout(() => {
+            clearInterval(rollInterval);
+            display.classList.remove('rolling');
+
+            // 调用后端API进行真正的随机点名
+            fetch('/rollcall/api/random', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'className=' + encodeURIComponent(className)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.code === 200 && result.data) {
+                    const rollCall = result.data;
+                    const student = rollCall.student;
+
+                    // 显示结果
+                    display.textContent = student.name;
+                    display.classList.add('selected');
+
+                    // 高亮选中的学生
+                    document.querySelectorAll('.student-tag').forEach(tag => tag.classList.remove('highlight'));
+                    const selectedTag = document.getElementById('student-tag-' + student.id);
+                    if (selectedTag) {
+                        selectedTag.classList.remove('highlight');
+                        selectedTag.classList.add('selected');
+                    }
+
+                    // 显示详细信息
+                    document.getElementById('resultStudentId').textContent = student.studentId;
+                    document.getElementById('resultStudentName').textContent = student.name;
+                    document.getElementById('resultClassName').textContent = rollCall.className;
+                    resultCard.classList.add('show');
+
+                    // 刷新最近记录
+                    loadRecentRecords();
+                } else {
+                    alert('点名失败：' + (result.msg || '未知错误'));
+                    display.textContent = '?';
+                }
+            })
+            .catch(error => {
+                console.error('点名请求失败:', error);
+                alert('点名请求失败，请重试');
+                display.textContent = '?';
+            })
+            .finally(() => {
+                isRolling = false;
+                rollBtn.disabled = false;
+                rollBtn.textContent = '🎯 开始点名';
+            });
+        }, 2000);
+    }
+
+    // 加载最近点名记录
+    function loadRecentRecords() {
+        fetch('/rollcall/api/recent?limit=5')
+            .then(response => response.json())
+            .then(result => {
+                const container = document.getElementById('recentRecords');
+                if (result.code === 200 && result.data && result.data.length > 0) {
+                    container.innerHTML = '';
+                    result.data.forEach(record => {
+                        const time = new Date(record.callTime).toLocaleString('zh-CN');
+                        const item = document.createElement('div');
+                        item.className = 'list-group-item history-item d-flex justify-content-between align-items-center';
+                        item.innerHTML = `
+                            <div>
+                                <strong>${record.student.name}</strong>
+                                <small class="text-muted ms-2">${record.className}</small>
+                            </div>
+                            <small class="text-muted">${time}</small>
+                        `;
+                        container.appendChild(item);
+                    });
+                } else {
+                    container.innerHTML = '<div class="list-group-item text-center text-muted py-4">暂无点名记录</div>';
+                }
+            })
+            .catch(error => console.error('加载最近记录失败:', error));
+    }
+</script>
+</body>
+</html>

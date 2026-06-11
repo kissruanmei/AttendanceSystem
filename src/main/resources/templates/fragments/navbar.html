@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<nav class="navbar navbar-dark bg-dark mb-4" th:fragment="navbar">
+  <div class="container-fluid">
+    <span class="navbar-brand mb-0 h1">📚 西南财大 - 智慧考勤系统</span>
+
+    <div class="d-flex align-items-center">
+      <!-- 学生管理：仅管理员可见 -->
+      <a sec:authorize="hasRole('ADMIN')" th:href="@{/students}" class="btn btn-outline-light btn-sm me-2">学生管理</a>
+
+      <!-- 考勤打卡：仅学生可见 -->
+      <a sec:authorize="hasRole('STUDENT')" th:href="@{/attendance/checkIn}" class="btn btn-outline-light btn-sm me-2">考勤打卡</a>
+
+      <!-- 考勤记录：所有角色可见 -->
+      <a th:href="@{/attendance/list}" class="btn btn-outline-light btn-sm me-2">考勤记录</a>
+
+      <!-- Excel考勤导入：教师和管理员可见 -->
+      <a sec:authorize="hasAnyRole('TEACHER', 'ADMIN')" th:href="@{/attendance/upload}" class="btn btn-outline-light btn-sm me-2">考勤导入</a>
+
+      <!-- 学生批量导入：教师和管理员可见 -->
+      <a sec:authorize="hasAnyRole('TEACHER', 'ADMIN')" th:href="@{/student/import}" class="btn btn-outline-success btn-sm me-2">📋 导入学生</a>
+
+      <!-- 随机点名：教师和管理员可见 -->
+      <a sec:authorize="hasAnyRole('TEACHER', 'ADMIN')" th:href="@{/rollcall}" class="btn btn-outline-light btn-sm me-2">🎲 随机点名</a>
+
+      <!-- 二维码签到：教师和管理员可见 -->
+      <a sec:authorize="hasAnyRole('TEACHER', 'ADMIN')" th:href="@{/checkin/create}" class="btn btn-outline-warning btn-sm me-2">📱 发起签到</a>
+
+      <!-- 考勤统计：所有角色可见 -->
+      <a th:href="@{/attendance/statistics}" class="btn btn-outline-light btn-sm me-3">考勤统计</a>
+
+      <!-- 显示登录用户名和角色 -->
+      <span class="navbar-text me-3 text-white">
+        👤 <span sec:authentication="name">用户</span>
+        <span sec:authorize="hasRole('ADMIN')" class="badge bg-danger ms-1">管理员</span>
+        <span sec:authorize="hasRole('TEACHER')" class="badge bg-warning text-dark ms-1">教师</span>
+        <span sec:authorize="hasRole('STUDENT')" class="badge bg-info ms-1">学生</span>
+      </span>
+      <a th:href="@{/logout}" class="btn btn-danger btn-sm">退出登录</a>
+    </div>
+  </div>
+</nav>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>考勤统计</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.0/css/bootstrap.min.css}" />
+</head>
+<body class="bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container mt-4">
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-white">
+            <h4 class="mb-0 text-primary"> 考勤统计</h4>
+        </div>
+        <div class="card-body">
+
+            <!-- 查询表单 -->
+            <form th:action="@{/attendance/statistics}" method="get" class="mb-4 p-3 bg-light rounded border">
+                <div class="row g-2 align-items-end">
+                    <!-- 学号输入：仅教师/管理员可见，学生自动使用自己的学号 -->
+                    <div class="col-md-4" th:if="${!isStudent}">
+                        <label class="form-label text-muted small">学号</label>
+                        <input type="text" class="form-control" name="studentNo" th:value="${studentNo}" placeholder="请输入学号" required />
+                    </div>
+                    <!-- 学生角色：显示提示信息 -->
+                    <div class="col-md-4" th:if="${isStudent}">
+                        <label class="form-label text-muted small">查询范围</label>
+                        <input type="text" class="form-control" value="仅查看本人统计" disabled />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted small">开始日期</label>
+                        <input type="date" class="form-control" name="startDate" th:value="${startDate}" required />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted small">结束日期</label>
+                        <input type="date" class="form-control" name="endDate" th:value="${endDate}" required />
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">查询统计</button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- 统计结果 -->
+            <div th:if="${statistics != null}">
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card text-center shadow-sm">
+                            <div class="card-body">
+                                <h6 class="text-muted">总打卡次数</h6>
+                                <h2 class="text-primary" th:text="${statistics.totalCount}">0</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center shadow-sm">
+                            <div class="card-body">
+                                <h6 class="text-muted">正常</h6>
+                                <h2 class="text-success" th:text="${statistics.normalCount}">0</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center shadow-sm">
+                            <div class="card-body">
+                                <h6 class="text-muted">迟到</h6>
+                                <h2 class="text-warning" th:text="${statistics.lateCount}">0</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center shadow-sm">
+                            <div class="card-body">
+                                <h6 class="text-muted">缺勤</h6>
+                                <h2 class="text-danger" th:text="${statistics.absentCount}">0</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 出勤率 -->
+                <div class="card shadow-sm">
+                    <div class="card-body text-center">
+                        <h5 class="text-muted">出勤率</h5>
+                        <h1 class="display-4"
+                            th:classappend="${statistics.attendanceRate >= 80} ? 'text-success' : (${statistics.attendanceRate >= 60} ? 'text-warning' : 'text-danger')"
+                            th:text="${statistics.attendanceRate + '%'}">0%</h1>
+                        <p class="text-muted">
+                            学生：<span th:text="${statistics.studentName}">-</span>
+                            （<span th:text="${statistics.studentNo}">-</span>）
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 未查询时的提示 -->
+            <div th:if="${statistics == null && (errorMessage == null || errorMessage.empty)}" class="text-center text-muted py-5">
+                <p>请输入学号和日期范围进行查询</p>
+            </div>
+
+            <!-- 错误提示 -->
+            <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

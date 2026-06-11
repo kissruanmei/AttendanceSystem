@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>考勤打卡</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.0/css/bootstrap.min.css}" />
+</head>
+<body class="bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+
+            <div th:if="${errorMsg}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <span th:text="${errorMsg}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0 text-primary">📍 学生考勤打卡</h4>
+                    <!-- 【新增】显示当前登录用户 -->
+                    <span th:if="${currentUsername}" class="badge bg-info fs-6">
+                        👤 <span th:text="${currentUsername}">用户名</span>
+                    </span>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/attendance/checkIn}" method="post">
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">打卡类型：</label>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="checkType" value="IN" checked>
+                                <label class="form-check-label text-success">上课签到</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="checkType" value="OUT">
+                                <label class="form-check-label text-warning">下课签退 (早退测试)</label>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">选择课程：</label>
+                            <select class="form-select" name="courseName" required>
+                                <option value="">请选择你要打卡的课程</option>
+                                <option th:each="course : ${courses}"
+                                        th:value="${course}"
+                                        th:text="${course}">课程名称</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">打卡时间：</label>
+                            <input type="text" class="form-control bg-light"
+                                   th:value="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd HH:mm:ss')}"
+                                   readonly />
+                            <div class="form-text text-muted">系统已自动记录当前时间，无需手动填写。</div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col">
+                                <label class="form-label fw-bold">座位：排</label>
+                                <input type="number" class="form-control" name="seatRow" min="1" max="50" placeholder="例如: 3" required>
+                            </div>
+                            <div class="col">
+                                <label class="form-label fw-bold">座位：列</label>
+                                <input type="number" class="form-control" name="seatCol" min="1" max="50" placeholder="例如: 5" required>
+                            </div>
+                        </div>
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">提 交 打 卡</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

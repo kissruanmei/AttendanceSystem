@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>学生考勤系统 - 首页</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.0/css/bootstrap.min.css}" />
+</head>
+<body class="bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container mt-4">
+
+    <!-- 欢迎栏 -->
+    <div class="p-4 mb-4 bg-white rounded shadow-sm">
+        <h3>欢迎回来！</h3>
+        <p class="text-muted mb-0">西南财经大学智慧考勤系统 — 今日一切尽在掌握</p>
+    </div>
+
+    <!-- 统计卡片 -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">今日打卡</h6>
+                    <h2 class="text-primary" th:text="${todayCount}">0</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">总记录数</h6>
+                    <h2 class="text-success" th:text="${totalCount}">0</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">快捷操作</h6>
+                    <!-- 学生看到"去打卡"，教师/管理员看到"查看考勤" -->
+                    <a sec:authorize="hasRole('STUDENT')" th:href="@{/attendance/checkIn}" class="btn btn-primary mt-2">去打卡</a>
+                    <a sec:authorize="hasAnyRole('TEACHER', 'ADMIN')" th:href="@{/attendance/list}" class="btn btn-primary mt-2">查看考勤</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 最近考勤记录 -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+                <span sec:authorize="hasRole('STUDENT')">我的最近考勤记录</span>
+                <span sec:authorize="hasAnyRole('TEACHER', 'ADMIN')">最近考勤记录</span>
+            </h5>
+            <a th:href="@{/attendance/list}" class="btn btn-outline-primary btn-sm">查看全部</a>
+        </div>
+        <div class="card-body">
+            <table class="table table-striped table-hover align-middle text-center mb-0">
+                <thead class="table-dark">
+                <tr>
+                    <th>日期</th>
+                    <th>课程</th>
+                    <th>打卡时间</th>
+                    <th>座位号</th>
+                    <th>状态</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="record : ${recentRecords}">
+                    <td th:text="${record.attendanceTime != null ? #temporals.format(record.attendanceTime, 'yyyy-MM-dd') : '-'}">-</td>
+                    <td th:text="${record.courseName}">-</td>
+                    <td th:text="${record.attendanceTime != null ? #temporals.format(record.attendanceTime, 'HH:mm:ss') : '-'}">-</td>
+                    <td th:text="${record.seatRow != null ? (record.seatRow + '排 ' + record.seatCol + '列') : '未选座'}">-</td>
+                    <td>
+                            <span class="badge"
+                                  th:classappend="${record.status == 'NORMAL'} ? 'bg-success' :
+                                                 (${record.status == 'LATE'} ? 'bg-warning text-dark' :
+                                                 (${record.status == 'EARLY'} ? 'bg-info text-dark' : 'bg-danger'))"
+                                  th:text="${record.status == 'NORMAL'} ? '正常' :
+                                           (${record.status == 'LATE'} ? '迟到' :
+                                           (${record.status == 'EARLY'} ? '早退' : '缺勤'))">
+                                -
+                            </span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(recentRecords)}">
+                    <td colspan="5" class="text-muted py-4">暂无考勤记录，快去打卡吧~</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

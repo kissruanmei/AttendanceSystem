@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<!-- 引入 Thymeleaf 命名空间 -->
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>学生考勤系统 - 注册</title>
+    <!-- 这里是 CSS，用来美化页面的，不用深究，直接用就行 -->
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .register-container {
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 300px;
+        }
+        h2 { text-align: center; color: #333; }
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; margin-bottom: 5px; color: #666; font-size: 14px;}
+        .input-group input {
+            width: 100%; padding: 10px; border: 1px solid #ddd;
+            border-radius: 5px; box-sizing: border-box; /* 防止边框撑破盒子 */
+        }
+        .btn-register {
+            width: 100%; padding: 10px; background-color: #4CAF50;
+            color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;
+        }
+        .btn-register:hover { background-color: #45a049; }
+        .error-msg {
+            color: red; font-size: 13px; text-align: center; margin-bottom: 10px;
+        }
+        .login-link { text-align: center; margin-top: 15px; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<div class="register-container">
+    <h2>欢迎注册</h2>
+
+    <!-- 任务2要求的：错误提示信息显示 -->
+    <!-- th:if 表示只有当后端传来了 error 变量时，这句话才会显示出来 -->
+    <div th:if="${error}" class="error-msg" th:text="${error}">密码不一致提示</div>
+
+    <!-- 表单：填完后，用 POST 方法提交给后端的 /doRegister 接口 -->
+    <form th:action="@{/doRegister}" method="post">
+
+        <div class="input-group">
+            <label>用户名</label>
+            <input type="text" name="username" required placeholder="请输入学号/工号">
+        </div>
+
+        <div class="input-group">
+            <label>密码</label>
+            <input type="password" name="password" required placeholder="请输入密码">
+        </div>
+
+        <!-- 任务1要求的：确认密码框 -->
+        <div class="input-group">
+            <label>确认密码</label>
+            <input type="password" name="confirmPassword" required placeholder="请再次输入密码">
+        </div>
+
+        <button type="submit" class="btn-register">注 册</button>
+
+    </form>
+
+    <div class="login-link">
+        已有账号？ <a th:href="@{/login}">去登录</a>
+    </div>
+</div>
+
+</body>
+</html>ml>
